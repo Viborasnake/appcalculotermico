@@ -259,26 +259,48 @@
   .foundation-row { grid-template-columns: minmax(0, 1fr); }
 }
 
-.topbar-actions, .audience-picker { display: flex; align-items: center; gap: 8px; }
-.topbar-actions { flex-wrap: wrap; justify-content: flex-end; }
-.audience-picker { font-weight: 650; }
-.audience-picker select {
-  min-height: 35px;
-  max-width: 100%;
-  padding: 5px 8px;
-  border: 1px solid #cad9cf;
-  border-radius: 7px;
-  background: #fff;
-  color: #233c32;
-  font: inherit;
+.audience-picker { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.audience-label { color: var(--muted); font-weight: 650; }
+.audience-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #d5e3d8;
+  border-radius: 12px;
+  background: #edf4ee;
 }
-.audience-picker select:focus-visible { outline: 3px solid #26835e; outline-offset: 2px; }
+.audience-options a {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 5px 13px;
+  border-radius: 8px;
+  color: #254b3a;
+  font-weight: 650;
+  line-height: 1.18;
+  text-align: center;
+  text-decoration: none;
+}
+.audience-options a:hover { background: #dcece0; }
+.audience-options a[aria-current] {
+  background: var(--forest);
+  color: #fff;
+  box-shadow: 0 1px 3px #173a2933;
+}
+.audience-options a:focus-visible { outline-offset: 2px; }
 .profile-links { padding: 0; list-style: none; }
 .profile-links li { padding: 8px 0; }
 .profile-links li + li { border-top: 1px solid var(--rule); }
 .profile-links p { margin-top: 3px; color: var(--muted); font-size: .87rem; line-height: 1.42; }
 #dashboard-references + #programas { margin-top: 23px; }
-@media (max-width: 480px) {
-  .topbar { padding-block: 8px; }
-  .topbar-actions .snapshot { display: none; }
+@media (max-width: 950px) {
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; padding-block: 9px; }
+  .audience-picker { grid-area: 2 / 1 / auto / -1; }
+  .snapshot { grid-area: 1 / 2; }
+}
+@media (max-width: 520px) {
+  .audience-label { display: none; }
+  .audience-options { width: 100%; }
+  .audience-options a { min-height: 44px; padding-inline: 4px; }
 }

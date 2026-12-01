@@ -3,8 +3,8 @@
 const workspaceView = document.querySelector('#workspace-view');
 const dashboardView = document.querySelector('#dashboard-view');
 const viewTitle = document.querySelector('#current-view');
-const audienceSelect = document.querySelector('#dashboard-audience');
-const audiences = new Set([...audienceSelect.options].map((option) => option.value));
+const audienceLinks = [...document.querySelectorAll('#dashboard-audience a')];
+const audiences = new Set(audienceLinks.map((link) => link.dataset.audience));
 const navLinks = [...document.querySelectorAll('.sidebar nav a')];
 const storageKey = 'calculo-termico-gestion-v1';
 const statusNames = {
@@ -675,7 +675,10 @@ function renderRoute(moveFocus = true) {
   const params = new URLSearchParams(query);
   const route = ['explorador', 'wiki', 'gestion', 'base'].includes(section) ? section : 'resumen';
   if (section === 'resumen' && audiences.has(argument)) selectAudience(argument);
-  audienceSelect.value = uiState.audience;
+  for (const link of audienceLinks) {
+    if (link.dataset.audience === uiState.audience) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
   const changedView = uiState.route !== route;
   const changedPage = changedView || uiState.key !== argument;
   uiState.route = route;
@@ -736,8 +739,5 @@ function renderFoundation(params) {
   workspaceView.append(team, plan);
 }
 
-audienceSelect.addEventListener('change', () => {
-  location.hash = '#resumen/' + audienceSelect.value;
-});
 window.addEventListener('hashchange', () => renderRoute());
 renderRoute(false);

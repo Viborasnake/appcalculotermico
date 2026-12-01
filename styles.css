@@ -164,9 +164,9 @@ button:focus-visible, a:focus-visible {
 }
 
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   min-height: 62px;
   padding: 0 max(32px, calc((100% - 1140px) / 2));
@@ -177,6 +177,7 @@ button:focus-visible, a:focus-visible {
 }
 .topbar strong { color: #233c32; }
 .snapshot {
+  justify-self: end;
   padding: 6px 10px;
   background: #f1f4f1;
   border: 1px solid var(--rule);

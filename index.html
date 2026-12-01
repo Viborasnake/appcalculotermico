@@ -37,17 +37,15 @@
     <main id="contenido" class="main" tabindex="-1">
       <header class="topbar">
         <strong id="current-view">Vista general</strong>
-        <div class="topbar-actions">
-          <span class="snapshot">Fuente <strong id="basis-version">v0.5</strong></span>
-          <label class="audience-picker">
-            <span>Vista</span>
-            <select id="dashboard-audience">
-              <option value="product-designer">Product Designer</option>
-              <option value="product-owner">Product Owner</option>
-              <option value="mandante">Mandante</option>
-            </select>
-          </label>
-        </div>
+        <nav class="audience-picker" id="dashboard-audience" aria-label="Vista del proyecto">
+          <span class="audience-label" aria-hidden="true">Vista</span>
+          <div class="audience-options">
+            <a data-audience="product-designer" href="#resumen/product-designer" aria-current="true">Product Designer</a>
+            <a data-audience="product-owner" href="#resumen/product-owner">Product Owner</a>
+            <a data-audience="mandante" href="#resumen/mandante">Mandante</a>
+          </div>
+        </nav>
+        <span class="snapshot">Fuente <strong id="basis-version">v0.5</strong></span>
       </header>
       <div class="workspace" id="dashboard-view">
         <section class="project-intro" id="resumen" aria-labelledby="hero-title">
