@@ -126,7 +126,7 @@ function renderDashboard() {
   for (const [label, count, params, tone] of counts) {
     const link = anchor('', opsHref(params), 'queue-card');
     link.dataset.tone = tone;
-    link.append(node('span', '', label), node('strong', '', String(count)));
+    link.append(node('strong', '', String(count)), node('span', '', label));
     queue.append(link);
   }
   const openBlockers = project.blockers.filter((item) => !progress.resolved[item.id]);
@@ -148,7 +148,7 @@ function renderDashboard() {
   }
   if (!openBlockers.length) list.append(node('li', 'empty-state', 'Sin dependencias abiertas.'));
   const all = node('li', 'blocker-all');
-  all.append(anchor('Ver bloqueos y sus funciones', opsHref({ estado: 'bloqueado' })));
+  all.append(anchor('Ver todos los bloqueos', opsHref({ estado: 'bloqueado' })));
   list.append(all);
 
   const foundation = document.querySelector('#foundation-list');
@@ -158,7 +158,7 @@ function renderDashboard() {
     const row = node('li', 'foundation-row');
     if (index === 0) row.dataset.primary = 'true';
     const content = node('div');
-    content.append(anchor(item.title, '#base?funcion=' + item.id), node('p', '', item.goal));
+    content.append(anchor(item.title, '#base?funcion=' + item.id), node('p', '', item.summary ?? item.goal));
     row.append(content, badge(statusNames[statusOf(item)], statusOf(item)));
     foundation.append(row);
   }

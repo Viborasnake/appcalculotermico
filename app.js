@@ -80,7 +80,7 @@ renderItems(project.programs, 'program-template', 'program-list', (view, item) =
   view.querySelector('.badge').dataset.tone = item.tone;
   const link = view.querySelector('a');
   link.href = `#explorador/${item.code.toLowerCase()}`;
-  link.setAttribute('aria-label', `Explorar programa ${item.title}`);
+  link.setAttribute('aria-label', `Ver alcance de ${item.title}`);
 });
 renderItems(project.documents, 'document-template', 'document-list', (view, item) => {
   view.querySelector('a').href = item.route;

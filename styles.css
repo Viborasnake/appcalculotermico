@@ -5,7 +5,7 @@
   background: var(--background);
   --ink: #172e26;
   --surface: #ffffff;
-  --background: #f4f6f4;
+  --background: #f5f7f4;
   --muted: #50645b;
   --rule: #e0e6e1;
   --green: #176347;
@@ -98,7 +98,7 @@ button:focus-visible, a:focus-visible {
   white-space: nowrap;
 }
 .sidebar nav a:hover { background: #f0f4f0; }
-.sidebar nav a[aria-current] { color: #15553e; background: #e6f1e9; }
+.sidebar nav a[aria-current] { color: #15553e; background: #e7f0e9; box-shadow: inset 2px 0 #347957; }
 .sidebar-bottom {
   display: grid;
   gap: 7px;
@@ -277,29 +277,41 @@ section[id] { scroll-margin-top: 20px; }
 .section-heading { margin-bottom: 12px; }
 .section-heading p { color: var(--muted); font-size: .91rem; margin-top: 4px; }
 .program-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.program-card { display: flex; flex-direction: column; padding: 15px 14px 10px; }
+.program-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 16px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.program-card:hover, .program-card:focus-within {
+  border-color: #a2c4ad;
+  box-shadow: 0 4px 14px #173a2910;
+}
 .program-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
 .program-code {
   display: grid;
-  flex: 0 0 28px;
-  height: 28px;
+  flex: 0 0 35px;
+  height: 35px;
   place-items: center;
   background: #eaf1ec;
-  border-radius: 6px;
+  border-radius: 9px;
   color: #305545;
-  font-size: .83rem;
+  font-size: .86rem;
   font-weight: 700;
 }
 .badge[data-tone="active"] { color: #16543c; background: #dff2e4; }
 .badge[data-tone="planned"] { color: #3c594e; background: #e8f1ec; }
-.program-card h3 { font-size: 1rem; letter-spacing: -.025em; }
+.program-card h3 { font-size: 1.07rem; letter-spacing: -.025em; }
 .program-card p { flex: 1; font-size: .875rem; color: var(--muted); line-height: 1.42; margin: 5px 0 10px; }
 .document-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
-  padding: 13px 16px;
-  gap: 12px;
+  padding: 9px 0;
+  gap: 10px;
 }
 .document-row + .document-row { border-top: 1px solid var(--rule); }
 .document-version { color: var(--muted); font-size: .875rem; }
@@ -367,9 +379,8 @@ dialog dd { color: var(--muted); }
   .panel { padding: 16px; }
   .program-grid { gap: 9px; }
   .program-top { align-items: center; flex-wrap: wrap; }
-  .document-row { grid-template-columns: 34px minmax(0, 1fr) auto; padding: 11px; gap: 8px; }
-  .document-row .button { grid-column: 2 / -1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .program-card { transition: none; }
 }

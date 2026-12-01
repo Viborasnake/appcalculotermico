@@ -7,6 +7,7 @@ const project = {
     {
       id: 'base-entorno',
       title: 'Preparar las condiciones técnicas',
+      summary: 'Repositorio, ejecución local y entorno de pruebas.',
       goal: 'Dejar un repositorio de trabajo, una forma reproducible de ejecutar el proyecto y un entorno controlado para las primeras pruebas.',
       status: 'en-curso',
       acceptance: 'Repositorio con instrucciones de ejecución local y decisión documentada sobre el entorno de pruebas y el acceso.',
@@ -14,6 +15,7 @@ const project = {
     {
       id: 'base-programas',
       title: 'Delimitar los cuatro programas',
+      summary: 'Alcance, entradas y salidas de cada programa.',
       goal: 'Definir el propósito, los límites, las entradas y las salidas de cada programa según la fuente vigente.',
       status: 'pendiente',
       acceptance: 'Cada programa tiene alcance inicial y sus decisiones abiertas quedan identificadas.',
@@ -163,7 +165,6 @@ const project = {
       description: 'Fuente técnica de CAD Ingeniería',
       version: 'v0.5',
       route: '#wiki',
-      cta: 'Abrir wiki',
       meta: 'Fuente del proyecto · v0.5',
       detail: 'Documento de trabajo que define el objetivo, los programas y los requisitos técnicos del cálculo térmico.',
       facts: [
@@ -177,7 +178,6 @@ const project = {
       description: 'Borrador de alcance, flujos y estados',
       version: 'v0.1',
       route: '#explorador',
-      cta: 'Abrir explorador',
       meta: 'Diseño de producto · v0.1',
       detail: 'Propuesta editable de diseño basada en el documento técnico v0.5.',
       facts: [
