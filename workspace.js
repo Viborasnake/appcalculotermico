@@ -17,9 +17,9 @@ const dependencies = new Map(project.blockers.map((item) => [item.id, item]));
 function readProgress() {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
-    return { stages: stored.stages ?? {}, resolved: stored.resolved ?? {} };
+    return { stages: stored.stages ?? {}, resolved: stored.resolved ?? {}, assignees: stored.assignees ?? {} };
   } catch {
-    return { stages: {}, resolved: {} };
+    return { stages: {}, resolved: {}, assignees: {} };
   }
 }
 
@@ -27,10 +27,10 @@ const progress = readProgress();
 const uiState = { route: '', key: '' };
 const programWork = specifications.flatMap((spec) => spec.stories.flatMap((story) =>
   story.tasks.flatMap((task) => task.functions.map((definition) => {
-    const [id, title, screenId, priority, baseStatus, dependency, source] = definition;
-    const screen = spec.screens.find((entry) => entry.id === screenId);
+    const [id, title, requirementId, priority, baseStatus, dependency] = definition;
+    const requirement = spec.requirements.find((entry) => entry.id === requirementId);
     return {
-      id, title, screen, priority, baseStatus, dependency, source: source || screen?.source || spec.source,
+      id, title, requirement, priority, baseStatus, dependency, source: requirement?.source ?? spec.source,
       spec, story, task,
     };
   })),
@@ -42,7 +42,8 @@ const setupWork = project.foundation.map((item, index) => ({
   priority: index < 2 ? 'alta' : 'media',
   baseStatus: item.status,
 }));
-const workItems = [...setupWork, ...programWork];
+const boardProjects = [{ id: project.id, name: project.name, items: [...setupWork, ...programWork] }];
+const workItems = boardProjects.flatMap((entry) => entry.items);
 const workById = new Map(workItems.map((item) => [item.id, item]));
 
 function node(tag, className, text) {
@@ -71,17 +72,20 @@ function statusOf(item) {
   return statusNames[savedStatus] && savedStatus !== 'bloqueado' ? savedStatus : item.baseStatus;
 }
 
-function saveProgress() {
+function saveProgress(group, id) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(progress));
+    const latest = readProgress();
+    latest[group][id] = progress[group][id];
+    localStorage.setItem(storageKey, JSON.stringify(latest));
+    Object.assign(progress, latest);
     return true;
   } catch {
     return false;
   }
 }
 
-function routeTo(program, screen) {
-  return `#explorador/${program.code.toLowerCase()}${screen ? '/' + screen.id : ''}`;
+function routeTo(program, requirement) {
+  return `#explorador/${program.code.toLowerCase()}${requirement ? '/' + requirement.id : ''}`;
 }
 
 function opsHref(params = {}) {
@@ -176,72 +180,73 @@ function readerNavigation(items, label) {
   return nav;
 }
 
-function wireframe(spec, screen, initialState) {
-  const frame = node('section', 'wireframe');
-  frame.setAttribute('aria-label', 'Wireframe interactivo');
-  const frameTop = node('div', 'frame-top');
-  frameTop.append(node('span', 'frame-dot'), node('span', '', 'Borrador de flujo'));
-  const content = node('div', 'frame-content');
-  content.append(node('h3', '', screen.title), node('p', '', 'Datos de ejemplo'));
-  const fields = node('dl', 'frame-fields');
-  const fieldValues = screen.fields.map(([title, value]) => {
-    const displayValue = node('dd', '', value);
-    fields.append(node('dt', '', title), displayValue);
-    return displayValue;
-  });
-  const feedback = node('div', 'wire-feedback');
-  feedback.setAttribute('aria-live', 'polite');
-  const nextScreen = spec.screens[spec.screens.indexOf(screen) + 1];
-  const destination = screen.next || (nextScreen ? routeTo(spec, nextScreen) : '');
-  let actionState;
-  const frameAction = destination ? control(screen.action, 'button button-primary', () => {
-    if (actionState) selectState(actionState.next);
-    else location.hash = destination;
-  }) : null;
-  content.append(fields, feedback);
-  if (frameAction) content.append(frameAction);
-  frame.append(frameTop, content);
+function assigneePicker(item) {
+  const picker = node('details', 'assignee-picker');
+  const summary = node('summary');
+  const names = node('span', 'assignee-names');
+  summary.append(node('span', '', 'Responsables'), ' ', names);
 
-  const inspector = node('aside', 'panel inspector');
-  inspector.setAttribute('aria-label', 'Especificación de la pantalla');
-  const states = node('div', 'state-list');
-  const stateButtons = screen.states.map(([name], index) =>
-    control(name, 'state-button', () => selectState(index)),
-  );
-  states.append(...stateButtons);
-  inspector.append(
-    node('h3', '', 'Especificación'),
-    node('p', '', screen.goal),
-    node('h4', '', 'Estados del wireframe'), states,
-    node('h4', '', 'Referencias'),
-    node('p', 'design-ref', spec.designRef),
-    sourceLink(screen.source),
-  );
+  const assigned = progress.assignees[item.id];
+  const selected = new Set(Array.isArray(assigned) ? assigned : []);
+  const choices = node('fieldset', 'assignee-choices');
+  choices.append(node('legend', 'sr-only', 'Responsables de ' + item.title));
+  const feedback = node('p', 'work-context');
+  feedback.setAttribute('role', 'status');
 
-  function selectState(index) {
-    const [state, message, blocking, action, values] = screen.states[index];
-    actionState = action;
-    for (const [fieldIndex, field] of fieldValues.entries()) {
-      field.textContent = values?.[fieldIndex] ?? screen.fields[fieldIndex][1];
-    }
-    feedback.replaceChildren(node('strong', '', state), node('span', '', message));
-    feedback.dataset.tone = blocking ? 'warning' : 'normal';
-    if (frameAction) {
-      frameAction.disabled = Boolean(blocking);
-      frameAction.textContent = action?.label || screen.action;
-    }
-    for (const [buttonIndex, button] of stateButtons.entries()) {
-      button.setAttribute('aria-pressed', String(buttonIndex === index));
-    }
+  function updateNames() {
+    const members = project.team.filter((member) => selected.has(member.id));
+    names.textContent = members.map((member) => member.name).join(', ') || 'Sin asignar';
   }
 
-  selectState(Number.isInteger(initialState) && screen.states[initialState] ? initialState : 0);
-  const display = node('div', 'canvas-grid');
-  display.append(frame, inspector);
-  return display;
+  for (const member of project.team) {
+    const label = node('label');
+    const checkbox = node('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = selected.has(member.id);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selected.add(member.id);
+      else selected.delete(member.id);
+      progress.assignees[item.id] = [...selected];
+      const saved = saveProgress('assignees', item.id);
+      feedback.textContent = saved ? '' : 'El cambio se perderá si se recarga la página.';
+      updateNames();
+    });
+    label.append(checkbox, node('span', '', member.name));
+    choices.append(label);
+  }
+  updateNames();
+  picker.append(summary, choices, feedback);
+  return picker;
 }
 
-function backlogTree(spec, screen, focusedItem) {
+function functionalRequirements(spec, selectedRequirement) {
+  const section = node('section', 'requirements');
+  const heading = node('div', 'section-heading');
+  heading.append(node('h2', '', 'Requisitos funcionales'));
+  section.append(heading);
+  if (!spec.requirements.length) {
+    section.append(node('p', 'panel discovery', 'Pendientes de definir con CAD. El alcance del módulo es opcional.'));
+    return section;
+  }
+
+  for (const requirement of spec.requirements) {
+    const details = node('details', 'panel requirement');
+    details.open = requirement === selectedRequirement;
+    const title = node('summary');
+    title.append(node('span', 'requirement-code', requirement.code), node('strong', '', requirement.title));
+    const content = node('div', 'requirement-content');
+    const links = node('div', 'requirement-links');
+    links.append(sourceLink(requirement.source),
+      anchor('Ver trabajo asociado', opsHref({ programa: spec.code, requisito: requirement.id })));
+    content.append(listItems(requirement.rules), node('h3', '', 'Criterio de aceptación'),
+      node('p', '', requirement.criterion), links);
+    details.append(title, content);
+    section.append(details);
+  }
+  return section;
+}
+
+function backlogTree(spec, requirement, focusedItem) {
   const section = node('section', 'backlog-section');
   const heading = node('div', 'section-heading heading-with-action');
   const titles = node('div');
@@ -251,17 +256,19 @@ function backlogTree(spec, screen, focusedItem) {
   for (const [index, story] of spec.stories.entries()) {
     const group = node('details', 'story');
     group.open = focusedItem ? focusedItem.story === story : index === 0 ||
-      story.tasks.some((task) => task.functions.some((item) => item[2] === screen?.id));
+      story.tasks.some((task) => task.functions.some((item) => item[2] === requirement?.id));
     group.append(node('summary', '', story.title), node('p', 'story-need', story.need));
     for (const task of story.tasks) {
       const taskBlock = node('div', 'task');
-      taskBlock.append(node('h3', '', task.title));
+      const taskHeading = node('div', 'task-heading');
+      taskHeading.append(node('h3', '', task.title), assigneePicker(task));
+      taskBlock.append(taskHeading);
       const functions = node('ul', 'function-list');
       for (const definition of task.functions) {
         const item = workById.get(definition[0]);
         const row = node('li', 'function-row');
         if (item === focusedItem) row.dataset.focused = 'true';
-        const link = anchor(item.title, routeTo(spec, item.screen) + '?funcion=' + item.id);
+        const link = anchor(item.title, routeTo(spec, item.requirement) + '?funcion=' + item.id);
         row.append(
           link, badge(statusNames[statusOf(item)], statusOf(item)),
           anchor('Gestionar', opsHref({ funcion: item.id }), 'button button-text'),
@@ -279,22 +286,18 @@ function backlogTree(spec, screen, focusedItem) {
 function renderExplorer(program, step, params) {
   const spec = specifications.find((item) => item.code.toLowerCase() === program) || specifications[0];
   const programInfo = project.programs.find((item) => item.code === spec.code);
-  const screen = spec.screens.find((item) => item.id === step) || spec.screens[0];
+  const requirement = spec.requirements.find((item) => item.id === step) ?? spec.requirements[0];
   const focusedItem = workById.get(params.get('funcion'));
-  const header = makeHeader(
+  workspaceView.append(makeHeader(
     'Programas',
-    'Consulta el alcance de cada programa y los borradores de flujo preparados a partir de la fuente.',
-    'Propuesta inicial · Especificación v0.1',
-  );
-  header.append(control('Ficha de la especificación', 'button button-outline', (event) => {
-    openDetail(project.documents[1], event.currentTarget);
-  }));
-  workspaceView.append(header);
+    'Alcance, requisitos funcionales y trabajo asociado de cada programa.',
+    'Definición de producto',
+  ));
   workspaceView.append(readerNavigation(project.programs.map((item) => ({
     title: item.code + ' · ' + item.title,
     href: '#explorador/' + item.code.toLowerCase(),
     active: item.code === spec.code,
-  })), 'Programas de diseño'));
+  })), 'Programas del proyecto'));
 
   const epic = node('div', 'panel epic-card');
   const epicText = node('div');
@@ -302,58 +305,69 @@ function renderExplorer(program, step, params) {
   epic.append(epicText, sourceLink(spec.source));
   workspaceView.append(epic);
 
-  if (screen) {
-    const flow = node('section', 'flow-section');
-    const heading = node('div', 'section-heading');
-    heading.append(node('h2', '', 'Borrador de flujo y pantallas'));
-    flow.append(heading, readerNavigation(spec.screens.map((item) => ({
-      title: item.title, href: routeTo(spec, item), active: item === screen,
-    })), 'Pantallas del flujo'));
-    flow.append(wireframe(spec, screen, Number.parseInt(params.get('estado'), 10)));
-    workspaceView.append(flow);
-  } else {
-    const pending = node('div', 'panel discovery');
-    pending.append(node('h2', '', 'Alcance por definir'), node('p', '', 'El programa es opcional. Los wireframes dependen de que CAD confirme sus entradas, salidas y reglas.'));
-    workspaceView.append(pending);
+  const scope = node('dl', 'panel program-scope');
+  for (const [label, value] of programInfo.facts) {
+    if (label !== 'Fuente') scope.append(node('dt', '', label === 'Flujo' ? 'Proceso' : label), node('dd', '', value));
   }
-
-  workspaceView.append(backlogTree(spec, screen, focusedItem));
+  workspaceView.append(scope, functionalRequirements(spec, requirement), backlogTree(spec, requirement, focusedItem));
 }
 
-function renderWiki(topic) {
-  const topicId = Object.hasOwn(wiki, topic) ? topic : 'arquitectura';
-  const entry = wiki[topicId];
+function wikiReferences(topicId) {
+  const links = [];
+  for (const spec of specifications) {
+    const requirements = spec.requirements.filter((item) => item.source === topicId);
+    for (const requirement of requirements) {
+      links.push([`${requirement.code} · ${requirement.title}`, routeTo(spec, requirement)]);
+    }
+    if (spec.source === topicId && !requirements.length) {
+      links.push([`${spec.code} · ${spec.epic}`, routeTo(spec)]);
+    }
+  }
+  return links;
+}
+
+function teamList() {
+  return listItems(project.team.map((member) => member.name), 'team-list');
+}
+
+function renderWiki(section, topic) {
+  const technical = Boolean(section && section !== 'producto');
+  const baseRoute = technical ? '#wiki/' : '#wiki/producto/';
+  const entries = technical ? wiki : productWiki;
+  const requested = technical ? section : topic;
+  const topicId = Object.hasOwn(entries, requested) ? requested : Object.keys(entries)[0];
+  const entry = entries[topicId];
   const header = makeHeader(
-    'Wiki técnica',
-    'Consulta las reglas de la fuente y encuentra las pantallas en las que se aplican.',
-    'Documento de trabajo · v0.5',
+    technical ? 'Wiki técnica' : 'Wiki de producto',
+    technical ? 'Reglas de la fuente y requisitos que las aplican.' : 'Propósito, equipo, requisitos y decisiones de producto.',
+    technical ? 'Documento de trabajo · ' + project.basis : 'Proyecto de cálculo térmico',
   );
-  header.append(control('Ficha del Word original', 'button button-outline', (event) => {
-    openDetail(project.documents[0], event.currentTarget);
-  }));
-  workspaceView.append(header);
+  if (technical) {
+    header.append(control('Ficha del documento fuente', 'button button-outline', (event) => {
+      openDetail(project.documents[0], event.currentTarget);
+    }));
+  }
+  workspaceView.append(header, readerNavigation([
+    { title: 'Producto', href: '#wiki/producto', active: !technical },
+    { title: 'Técnica', href: '#wiki/arquitectura', active: technical },
+  ], 'Secciones de la wiki'));
   const layout = node('div', 'wiki-layout');
-  layout.append(readerNavigation(Object.entries(wiki).map(([id, topicEntry]) => ({
-    title: topicEntry.title, href: '#wiki/' + id, active: id === topicId,
-  })), 'Temas de la fuente técnica'));
+  layout.append(readerNavigation(Object.entries(entries).map(([id, topicEntry]) => ({
+    title: topicEntry.title, href: baseRoute + id, active: id === topicId,
+  })), 'Temas de la wiki'));
 
   const article = node('article', 'panel wiki-article');
-  article.append(node('span', 'view-context', entry.ref), node('h2', '', entry.title));
+  if (entry.ref) article.append(node('span', 'view-context', entry.ref));
+  article.append(node('h2', '', entry.title));
+  if (!technical && topicId === 'equipo') article.append(teamList());
   article.append(listItems(entry.points));
-  const links = node('div', 'wiki-related');
-  links.append(node('h3', '', 'En el explorador'));
-  for (const spec of specifications) {
-    for (const screen of spec.screens.filter((item) => item.source === topicId)) {
-      links.append(anchor(`${spec.code} · ${screen.title}`, routeTo(spec, screen)));
-    }
-    if (spec.source === topicId && !spec.screens.some((screen) => screen.source === topicId)) {
-      links.append(anchor(`${spec.code} · ${spec.epic}`, routeTo(spec)));
-    }
+  const related = technical ? wikiReferences(topicId) : entry.links;
+  if (related.length) {
+    const links = node('div', 'wiki-related');
+    links.append(node('h3', '', technical ? 'Requisitos relacionados' : 'Ver también'));
+    for (const [label, href] of related) links.append(anchor(label, href));
+    article.append(links);
   }
-  for (const item of workItems.filter((workItem) => workItem.source === topicId && workItem.screen?.source !== topicId)) {
-    links.append(anchor(`${item.spec.code} · ${item.title}`, opsHref({ funcion: item.id })));
-  }
-  article.append(links);
   layout.append(article);
   workspaceView.append(layout);
 }
@@ -373,6 +387,7 @@ function makeFilter(label, key, options, params) {
     const next = new URLSearchParams(params);
     if (select.value) next.set(key, select.value);
     else next.delete(key);
+    if (key === 'programa') next.delete('requisito');
     if (key === 'estado') {
       next.delete('abiertas');
       if (select.value !== 'bloqueado') next.delete('dependencia');
@@ -389,7 +404,11 @@ function displayProgressUpdate(message, focusId) {
   if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
 }
 
-function dependencyPanel(params) {
+function dependencyHref(id, projectId) {
+  return opsHref({ ...(projectId ? { proyecto: projectId } : {}), estado: 'bloqueado', dependencia: id });
+}
+
+function dependencyPanel(params, projectItems) {
   const section = node('section', 'dependencies');
   const header = node('div', 'section-heading heading-with-action');
   header.append(node('h2', '', 'Dependencias de CAD'));
@@ -400,9 +419,11 @@ function dependencyPanel(params) {
   }
   section.append(header);
   const dependencyGrid = node('div', 'dependency-grid');
-  const visible = params.has('dependencia')
-    ? project.blockers.filter((item) => item.id === params.get('dependencia'))
-    : project.blockers;
+  const visible = project.blockers.filter((item) =>
+    (!params.has('dependencia') || item.id === params.get('dependencia')) &&
+    projectItems.some((work) => work.dependency === item.id),
+  );
+  if (!visible.length) return null;
 
   for (const item of visible) {
     const isResolved = Boolean(progress.resolved[item.id]);
@@ -410,7 +431,7 @@ function dependencyPanel(params) {
     card.open = visible.length === 1 || !isResolved;
     const title = node('summary');
     title.append(node('strong', '', item.title), badge(isResolved ? 'Resuelta' : 'Abierta', isResolved ? 'hecho' : 'warning'));
-    const count = workItems.filter((work) => work.dependency === item.id).length;
+    const count = projectItems.filter((work) => work.dependency === item.id).length;
     const content = node('div', 'dependency-content');
     content.append(
       node('p', '', item.description),
@@ -420,7 +441,7 @@ function dependencyPanel(params) {
     const actions = node('div', 'dependency-actions');
     const toggle = control(isResolved ? 'Reabrir dependencia' : 'Marcar resuelta', 'button button-outline', () => {
       progress.resolved[item.id] = !isResolved;
-      const saved = saveProgress();
+      const saved = saveProgress('resolved', item.id);
       displayProgressUpdate(
         saved ? (isResolved ? 'Dependencia reabierta.' : 'Dependencia marcada como resuelta.') :
           'El navegador mantiene el cambio hasta que se recargue la página.',
@@ -430,7 +451,7 @@ function dependencyPanel(params) {
     toggle.id = 'dependency-toggle-' + item.id;
     actions.append(toggle);
     if (!isResolved && !params.has('dependencia')) {
-      actions.append(anchor('Ver funciones', opsHref({ estado: 'bloqueado', dependencia: item.id })));
+      actions.append(anchor('Ver funciones', dependencyHref(item.id, params.get('proyecto'))));
     }
     content.append(actions);
     card.append(title, content);
@@ -440,7 +461,7 @@ function dependencyPanel(params) {
   return section;
 }
 
-function workCard(item, compact = false) {
+function workCard(item, compact, projectId) {
   const status = statusOf(item);
   const card = node('article', compact ? 'work-card compact-work-card' : 'work-card');
   const meta = node('div', 'work-card-meta');
@@ -451,12 +472,12 @@ function workCard(item, compact = false) {
   const links = node('div', 'work-links');
   links.append(setup
     ? anchor('Ver tarea', '#base?funcion=' + item.id)
-    : anchor('Ver historia', routeTo(item.spec, item.screen) + '?funcion=' + item.id));
+    : anchor('Ver historia', routeTo(item.spec, item.requirement) + '?funcion=' + item.id));
   if (item.source) links.append(anchor('Fuente', '#wiki/' + item.source));
-  card.append(links);
+  card.append(links, assigneePicker(item));
 
   if (status === 'bloqueado') {
-    card.append(anchor(dependencies.get(item.dependency).title, opsHref({ estado: 'bloqueado', dependencia: item.dependency }), 'work-dependency'));
+    card.append(anchor(dependencies.get(item.dependency).title, dependencyHref(item.dependency, projectId), 'work-dependency'));
   } else {
     const controlLabel = node('label', 'work-status');
     controlLabel.append(node('span', '', 'Mover a'));
@@ -472,7 +493,7 @@ function workCard(item, compact = false) {
     select.addEventListener('change', () => {
       const next = select.value;
       progress.stages[item.id] = next;
-      const saved = saveProgress();
+      const saved = saveProgress('stages', item.id);
       displayProgressUpdate(
         saved ? item.title + ' pasó a «' + statusNames[next] + '».' :
           'El navegador mantiene el cambio hasta que se recargue la página.',
@@ -486,6 +507,8 @@ function workCard(item, compact = false) {
 }
 
 function renderOperations(params) {
+  const selectedProject = boardProjects.find((entry) => entry.id === params.get('proyecto'));
+  const projectItems = selectedProject?.items ?? workItems;
   const selectedDependency = params.get('dependencia');
   const isList = params.get('vista') === 'lista';
   workspaceView.append(makeHeader(
@@ -497,6 +520,7 @@ function renderOperations(params) {
   controls.setAttribute('aria-label', 'Filtros del tablero');
   const filters = node('div', 'filters');
   filters.append(
+    makeFilter('Proyecto', 'proyecto', [['', 'Todos'], ...boardProjects.map((entry) => [entry.id, entry.name])], params),
     makeFilter('Área', 'programa', [['', 'Todas'], ['base', 'Base del proyecto'], ...project.programs.map((item) => [item.code, item.code + ' · ' + item.title])], params),
     makeFilter('Prioridad', 'prioridad', [['', 'Todas'], ...Object.entries(priorityNames)], params),
     makeFilter('Estado', 'estado', [['', 'Todos'], ...Object.entries(statusNames)], params),
@@ -513,21 +537,22 @@ function renderOperations(params) {
   controls.append(filters, views);
   workspaceView.append(controls);
 
-  const visible = workItems.filter((item) =>
+  const visible = projectItems.filter((item) =>
     (!params.has('programa') || params.get('programa') === item.spec.code) &&
     (!params.has('prioridad') || params.get('prioridad') === item.priority) &&
     (!params.has('estado') || params.get('estado') === statusOf(item)) &&
     (!params.has('dependencia') || selectedDependency === item.dependency) &&
     (!params.has('funcion') || params.get('funcion') === item.id) &&
+    (!params.has('requisito') || params.get('requisito') === item.requirement?.id) &&
     (!params.has('abiertas') || statusOf(item) !== 'hecho')
   ).sort((left, right) => Object.keys(priorityNames).indexOf(left.priority) - Object.keys(priorityNames).indexOf(right.priority));
   const statusBar = node('div', 'board-status');
   statusBar.append(node('span', '', `${visible.length} ${visible.length === 1 ? 'elemento' : 'elementos'}`));
-  if (params.has('programa') || params.has('prioridad') || params.has('estado') ||
-      params.has('dependencia') || params.has('funcion') || params.has('abiertas')) {
+  if (params.has('proyecto') || params.has('programa') || params.has('prioridad') || params.has('estado') ||
+      params.has('dependencia') || params.has('funcion') || params.has('requisito') || params.has('abiertas')) {
     statusBar.append(anchor('Limpiar filtros', opsHref(isList ? { vista: 'lista' } : {})));
   }
-  statusBar.append(node('span', 'local-note', 'Cambios de avance guardados en este navegador'));
+  statusBar.append(node('span', 'local-note', 'Avance y responsables guardados en este navegador'));
   const feedback = node('span', 'sr-only');
   feedback.id = 'progress-feedback';
   feedback.setAttribute('role', 'status');
@@ -535,7 +560,8 @@ function renderOperations(params) {
   workspaceView.append(statusBar);
 
   if (params.get('estado') === 'bloqueado' || selectedDependency) {
-    workspaceView.append(dependencyPanel(params));
+    const panel = dependencyPanel(params, projectItems);
+    if (panel) workspaceView.append(panel);
   }
   if (visible.length === 0) {
     workspaceView.append(node('p', 'panel empty-state', 'No hay funciones que coincidan con estos filtros.'));
@@ -543,7 +569,7 @@ function renderOperations(params) {
   }
   if (isList) {
     const rows = node('div', 'operations-list');
-    rows.append(...visible.map((item) => workCard(item, true)));
+    rows.append(...visible.map((item) => workCard(item, true, selectedProject?.id)));
     workspaceView.append(rows);
     return;
   }
@@ -557,7 +583,7 @@ function renderOperations(params) {
     header.append(node('h2', '', statusNames[stage]), node('span', 'kanban-count', String(items.length)));
     column.append(header);
     if (!items.length) column.append(node('p', 'empty-state', 'Sin funciones'));
-    for (const item of items) column.append(workCard(item));
+    for (const item of items) column.append(workCard(item, false, selectedProject?.id));
     board.append(column);
   }
   workspaceView.append(board);
@@ -578,7 +604,7 @@ function renderRoute(moveFocus = true) {
   }
   dashboardView.hidden = route !== 'resumen';
   workspaceView.hidden = route === 'resumen';
-  viewTitle.textContent = { resumen: 'Vista general', explorador: 'Programas', wiki: 'Wiki técnica', gestion: 'Gestión', base: 'Base del proyecto' }[route];
+  viewTitle.textContent = { resumen: 'Vista general', explorador: 'Programas', wiki: 'Wiki', gestion: 'Gestión', base: 'Base del proyecto' }[route];
   workspaceView.replaceChildren();
   if (route === 'resumen') {
     renderDashboard();
@@ -586,7 +612,7 @@ function renderRoute(moveFocus = true) {
     return;
   }
   if (route === 'explorador') renderExplorer(argument, step, params);
-  if (route === 'wiki') renderWiki(argument);
+  if (route === 'wiki') renderWiki(argument, step);
   if (route === 'gestion') renderOperations(params);
   if (route === 'base') renderFoundation(params);
   if (route === 'explorador' && moveFocus && params.has('funcion')) {
@@ -611,6 +637,8 @@ function renderFoundation(params) {
     'Plan de trabajo',
   ));
 
+  const team = node('section', 'panel team-panel');
+  team.append(node('h2', '', 'Equipo'), teamList(), anchor('Ver responsabilidades', '#wiki/producto/equipo'));
   const plan = node('ol', 'foundation-plan');
   for (const item of setupWork) {
     const row = node('li', 'panel foundation-task');
@@ -619,10 +647,10 @@ function renderFoundation(params) {
     top.append(node('h2', '', item.title), badge(statusNames[statusOf(item)], statusOf(item)));
     const acceptance = node('p', 'work-context', item.acceptance);
     row.append(top, node('p', 'foundation-goal', item.goal), acceptance,
-      anchor('Gestionar tarea', opsHref({ funcion: item.id }), 'button button-text'));
+      assigneePicker(item), anchor('Gestionar tarea', opsHref({ funcion: item.id }), 'button button-text'));
     plan.append(row);
   }
-  workspaceView.append(plan);
+  workspaceView.append(team, plan);
 }
 
 window.addEventListener('hashchange', () => renderRoute());

@@ -1,8 +1,15 @@
 'use strict';
 
 const project = {
+  id: 'calculo-termico',
+  name: 'Cálculo térmico',
   basis: 'v0.5',
   phase: 'Preparación del proyecto',
+  team: [
+    { id: 'raul-paez', name: 'Raúl Paez' },
+    { id: 'diego-paez', name: 'Diego Paez' },
+    { id: 'cristian-pizarro', name: 'Cristian Pizarro' },
+  ],
   foundation: [
     {
       id: 'base-entorno',
@@ -29,10 +36,10 @@ const project = {
     },
     {
       id: 'base-flujo',
-      title: 'Diseñar el primer flujo de Geometría',
-      goal: 'Usar la base visual para diseñar la carga de planos, la revisión de consultas y la confirmación del Excel.',
+      title: 'Definir el primer flujo de Geometría',
+      goal: 'Documentar las reglas para cargar planos, revisar consultas y confirmar el Excel.',
       status: 'pendiente',
-      acceptance: 'Primer flujo revisable con datos de ejemplo y estados normal, error y advertencia.',
+      acceptance: 'Requisitos y criterios de aceptación para la carga, la revisión y la confirmación.',
     },
     {
       id: 'base-traspaso',
@@ -64,7 +71,7 @@ const project = {
       impact: '1B · Importación de clima',
       level: 'now',
       meta: 'Dependencia de Clima',
-      description: 'La pantalla puede diseñarse con archivos de ejemplo. La carga real requiere conocer las columnas y el intervalo de los datos de INIA.',
+      description: 'La importación requiere conocer las columnas y el intervalo de los datos de INIA.',
       facts: [
         ['Responsable', 'CAD Ingeniería'],
         ['Se necesita', 'Confirmar el formato de los archivos y aportar ejemplos representativos.'],
@@ -164,7 +171,7 @@ const project = {
       title: 'Documento de trabajo',
       description: 'Fuente técnica de CAD Ingeniería',
       version: 'v0.5',
-      route: '#wiki',
+      route: '#wiki/arquitectura',
       meta: 'Fuente del proyecto · v0.5',
       detail: 'Documento de trabajo que define el objetivo, los programas y los requisitos técnicos del cálculo térmico.',
       facts: [
@@ -177,12 +184,12 @@ const project = {
       title: 'Especificación de diseño',
       description: 'Borrador de alcance, flujos y estados',
       version: 'v0.1',
-      route: '#explorador',
+      route: '#wiki/producto',
       meta: 'Diseño de producto · v0.1',
       detail: 'Propuesta editable de diseño basada en el documento técnico v0.5.',
       facts: [
-        ['Contenido', 'Mapa de programas, entradas y salidas, pantallas propuestas, validaciones y recorridos prioritarios.'],
-        ['Estado', 'Preparada para revisión con CAD Ingeniería. Las decisiones de interfaz son propuestas.'],
+        ['Contenido', 'Mapa de programas, entradas y salidas, validaciones y recorridos prioritarios.'],
+        ['Estado', 'Preparada para revisión con CAD Ingeniería.'],
       ],
       localFile: 'especificacion-de-diseno-v0.1.docx',
     },
