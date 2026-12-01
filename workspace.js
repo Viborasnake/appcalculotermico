@@ -3,6 +3,8 @@
 const workspaceView = document.querySelector('#workspace-view');
 const dashboardView = document.querySelector('#dashboard-view');
 const viewTitle = document.querySelector('#current-view');
+const audienceSelect = document.querySelector('#dashboard-audience');
+const audiences = new Set([...audienceSelect.options].map((option) => option.value));
 const navLinks = [...document.querySelectorAll('.sidebar nav a')];
 const storageKey = 'calculo-termico-gestion-v1';
 const statusNames = {
@@ -24,7 +26,27 @@ function readProgress() {
 }
 
 const progress = readProgress();
-const uiState = { route: '', key: '' };
+const audienceKey = 'calculo-termico-vista-v1';
+const defaultAudience = 'product-designer';
+const uiState = { route: '', key: '', audience: readAudience() };
+
+function readAudience() {
+  try {
+    const saved = localStorage.getItem(audienceKey);
+    return audiences.has(saved) ? saved : defaultAudience;
+  } catch {
+    return defaultAudience;
+  }
+}
+
+function selectAudience(audience) {
+  uiState.audience = audience;
+  try {
+    localStorage.setItem(audienceKey, audience);
+  } catch {
+    // El enlace sigue identificando la vista aunque no se pueda guardar la preferencia.
+  }
+}
 const programWork = specifications.flatMap((spec) => spec.stories.flatMap((story) =>
   story.tasks.flatMap((task) => task.functions.map((definition) => {
     const [id, title, requirementId, priority, baseStatus, dependency] = definition;
@@ -157,16 +179,71 @@ function renderDashboard() {
 
   const foundation = document.querySelector('#foundation-list');
   foundation.replaceChildren();
-  const next = setupWork.filter((item) => statusOf(item) !== 'hecho').slice(0, 2);
+  const remaining = setupWork.filter((item) => statusOf(item) !== 'hecho');
+  renderProfilePanel(openBlockers);
+  const mandante = uiState.audience === 'mandante';
+  const next = remaining.slice(0, 2);
   for (const [index, item] of next.entries()) {
     const row = node('li', 'foundation-row');
     if (index === 0) row.dataset.primary = 'true';
     const content = node('div');
-    content.append(anchor(item.title, '#base?funcion=' + item.id), node('p', '', item.summary ?? item.goal));
+    const title = mandante ? node('strong', '', item.title) : anchor(item.title, '#base?funcion=' + item.id);
+    content.append(title, node('p', '', item.summary ?? item.goal));
     row.append(content, badge(statusNames[statusOf(item)], statusOf(item)));
     foundation.append(row);
   }
   if (!next.length) foundation.append(node('li', 'empty-state', 'La base del proyecto está completa.'));
+}
+
+function renderProfilePanel(openBlockers) {
+  const owner = uiState.audience === 'product-owner';
+  const mandante = uiState.audience === 'mandante';
+  const overview = document.querySelector('#overview-panels');
+  const foundation = document.querySelector('#siguiente');
+  const tracking = document.querySelector('#tracking-panel');
+  const profile = document.querySelector('#profile-panel');
+  const references = document.querySelector('#dashboard-references');
+
+  tracking.hidden = !owner;
+  profile.hidden = owner;
+  references.hidden = mandante;
+  document.querySelector('#foundation-title').textContent = mandante ? 'Avance y próximo hito' : 'Qué sigue';
+  document.querySelector('#foundation-link').hidden = mandante;
+
+  const programs = document.querySelector('#programas');
+  dashboardView.insertBefore(owner ? references : programs, owner ? programs : references);
+  if (owner) {
+    overview.append(tracking, foundation, profile);
+    return;
+  }
+
+  overview.append(foundation, profile, tracking);
+  profile.replaceChildren();
+  const header = node('div', 'section-heading');
+  const title = node('h2', '', mandante ? 'Decisiones de CAD Ingeniería' : 'Definición de producto');
+  title.id = 'profile-panel-title';
+  header.append(title);
+  profile.append(header);
+
+  if (mandante && !openBlockers.length) {
+    profile.append(node('p', 'empty-state', 'Sin decisiones pendientes.'));
+    return;
+  }
+
+  const entries = mandante
+    ? openBlockers.slice(0, 3).map((item) => [item.title, '#wiki/' + item.source, item.impact])
+    : [
+      ['Requisitos de Geometría', '#explorador/1a', 'Alcance y criterios de la primera etapa.'],
+      ['Wiki de producto', '#wiki/producto', 'Propósito, equipo y decisiones.'],
+      ['Criterios de aceptación', '#wiki/producto/requisitos', 'Cómo verificar los requisitos.'],
+    ];
+  const list = node('ul', 'profile-links');
+  for (const [label, href, context] of entries) {
+    const item = node('li');
+    item.append(anchor(label, href), node('p', '', context));
+    list.append(item);
+  }
+  profile.append(list);
 }
 
 function readerNavigation(items, label) {
@@ -309,7 +386,10 @@ function renderExplorer(program, step, params) {
   for (const [label, value] of programInfo.facts) {
     if (label !== 'Fuente') scope.append(node('dt', '', label === 'Flujo' ? 'Proceso' : label), node('dd', '', value));
   }
-  workspaceView.append(scope, functionalRequirements(spec, requirement), backlogTree(spec, requirement, focusedItem));
+  workspaceView.append(scope);
+  if (uiState.audience !== 'mandante' || step || focusedItem) {
+    workspaceView.append(functionalRequirements(spec, requirement), backlogTree(spec, requirement, focusedItem));
+  }
 }
 
 function wikiReferences(topicId) {
@@ -594,11 +674,14 @@ function renderRoute(moveFocus = true) {
   const [section, argument, step] = path.split('/');
   const params = new URLSearchParams(query);
   const route = ['explorador', 'wiki', 'gestion', 'base'].includes(section) ? section : 'resumen';
+  if (section === 'resumen' && audiences.has(argument)) selectAudience(argument);
+  audienceSelect.value = uiState.audience;
   const changedView = uiState.route !== route;
   const changedPage = changedView || uiState.key !== argument;
   uiState.route = route;
   uiState.key = argument;
   for (const link of navLinks) {
+    link.hidden = uiState.audience === 'mandante' && ['#gestion', '#base'].includes(link.hash) && link.hash !== '#' + route;
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
@@ -653,5 +736,8 @@ function renderFoundation(params) {
   workspaceView.append(team, plan);
 }
 
+audienceSelect.addEventListener('change', () => {
+  location.hash = '#resumen/' + audienceSelect.value;
+});
 window.addEventListener('hashchange', () => renderRoute());
 renderRoute(false);

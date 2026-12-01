@@ -37,7 +37,17 @@
     <main id="contenido" class="main" tabindex="-1">
       <header class="topbar">
         <strong id="current-view">Vista general</strong>
-        <span class="snapshot">Fuente <strong id="basis-version">v0.5</strong></span>
+        <div class="topbar-actions">
+          <span class="snapshot">Fuente <strong id="basis-version">v0.5</strong></span>
+          <label class="audience-picker">
+            <span>Vista</span>
+            <select id="dashboard-audience">
+              <option value="product-designer">Product Designer</option>
+              <option value="product-owner">Product Owner</option>
+              <option value="mandante">Mandante</option>
+            </select>
+          </label>
+        </div>
       </header>
       <div class="workspace" id="dashboard-view">
         <section class="project-intro" id="resumen" aria-labelledby="hero-title">
@@ -46,22 +56,23 @@
           <p>Herramienta para preparar, calcular y documentar las cargas de calefacción y refrigeración de un proyecto.</p>
         </section>
 
-        <div class="overview-grid">
+        <div class="overview-grid" id="overview-panels">
           <section class="panel foundation-panel" id="siguiente" aria-labelledby="foundation-title">
             <div class="section-heading heading-with-action">
               <h2 id="foundation-title">Qué sigue</h2>
-              <a class="text-link" href="#base">Ver plan</a>
+              <a class="text-link" id="foundation-link" href="#base">Ver plan</a>
             </div>
             <ol class="foundation-list" id="foundation-list"></ol>
           </section>
 
-          <section class="panel tracking-panel" aria-labelledby="execution-title">
+          <section class="panel tracking-panel" id="tracking-panel" aria-labelledby="execution-title">
             <div class="section-heading heading-with-action">
               <h2 id="execution-title">Seguimiento</h2>
               <a class="text-link" href="#gestion">Abrir tablero</a>
             </div>
             <div class="queue" id="execution-summary"></div>
           </section>
+          <section class="panel" id="profile-panel" aria-labelledby="profile-panel-title" hidden></section>
         </div>
 
         <section class="content-section" id="programas" aria-labelledby="programs-title">
@@ -69,7 +80,7 @@
           <div class="program-grid" id="program-list"></div>
         </section>
 
-        <div class="overview-grid reference-grid">
+        <div class="overview-grid reference-grid" id="dashboard-references">
           <section class="panel" id="bloqueos" aria-labelledby="blockers-title">
             <div class="section-heading"><h2 id="blockers-title">Bloqueos</h2></div>
             <ul class="blocker-list" id="blocker-list"></ul>

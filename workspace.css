@@ -258,3 +258,27 @@
   .foundation-panel .heading-with-action { flex-wrap: wrap; }
   .foundation-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+.topbar-actions, .audience-picker { display: flex; align-items: center; gap: 8px; }
+.topbar-actions { flex-wrap: wrap; justify-content: flex-end; }
+.audience-picker { font-weight: 650; }
+.audience-picker select {
+  min-height: 35px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #cad9cf;
+  border-radius: 7px;
+  background: #fff;
+  color: #233c32;
+  font: inherit;
+}
+.audience-picker select:focus-visible { outline: 3px solid #26835e; outline-offset: 2px; }
+.profile-links { padding: 0; list-style: none; }
+.profile-links li { padding: 8px 0; }
+.profile-links li + li { border-top: 1px solid var(--rule); }
+.profile-links p { margin-top: 3px; color: var(--muted); font-size: .87rem; line-height: 1.42; }
+#dashboard-references + #programas { margin-top: 23px; }
+@media (max-width: 480px) {
+  .topbar { padding-block: 8px; }
+  .topbar-actions .snapshot { display: none; }
+}

@@ -18,6 +18,10 @@ La primera tarea es definir las condiciones técnicas y el entorno de pruebas. D
 
 **Programas** reúne alcance, requisitos funcionales, criterios de aceptación y trabajo asociado. La **Wiki** integra las secciones de producto y técnica. **Gestión** permite filtrar el Kanban o la lista por proyecto, área, prioridad y estado. Cada tarea admite varios responsables. El avance y las asignaciones se guardan en el navegador donde se editan.
 
+## Vistas
+
+El selector de la cabecera personaliza el resumen para Product Designer, Product Owner o Mandante. La elección queda guardada en el navegador. Los enlaces `#resumen/product-designer`, `#resumen/product-owner` y `#resumen/mandante` abren directamente cada vista.
+
 ## Mantener
 
 - `project.js` mantiene el equipo, las tareas base y las dependencias técnicas.
