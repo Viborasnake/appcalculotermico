@@ -164,6 +164,9 @@ button:focus-visible, a:focus-visible {
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -185,7 +188,7 @@ button:focus-visible, a:focus-visible {
   white-space: nowrap;
 }
 .workspace { width: calc(100% - 64px); max-width: 1140px; margin: 27px auto 48px; }
-section[id] { scroll-margin-top: 20px; }
+section[id] { scroll-margin-top: 86px; }
 
 .badge {
   display: inline-flex;
@@ -370,7 +373,7 @@ dialog dd { color: var(--muted); }
   .sidebar nav a { min-height: 35px; padding: 5px 8px; gap: 6px; font-size: .875rem; }
   .sidebar nav .icon { display: none; }
   .sidebar-bottom { display: none; }
-  .topbar { min-height: 48px; }
+  .topbar { position: static; min-height: 48px; }
   .workspace { margin-top: 15px; }
   section[id] { scroll-margin-top: 118px; }
 }

@@ -6,9 +6,9 @@ const project = {
   basis: 'v0.5',
   phase: 'Preparación del proyecto',
   team: [
-    { id: 'raul-paez', name: 'Raúl Paez' },
-    { id: 'diego-paez', name: 'Diego Paez' },
-    { id: 'cristian-pizarro', name: 'Cristian Pizarro' },
+    { id: 'raul-paez', name: 'Raúl Paez', audience: 'mandante' },
+    { id: 'diego-paez', name: 'Diego Paez', audience: 'product-owner' },
+    { id: 'cristian-pizarro', name: 'Cristian Pizarro', audience: 'product-designer' },
   ],
   foundation: [
     {

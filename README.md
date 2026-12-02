@@ -20,7 +20,7 @@ La primera tarea es definir las condiciones técnicas y el entorno de pruebas. D
 
 ## Vistas
 
-El selector de la cabecera personaliza el resumen para Product Designer, Product Owner o Mandante. La elección queda guardada en el navegador. Los enlaces `#resumen/product-designer`, `#resumen/product-owner` y `#resumen/mandante` abren directamente cada vista.
+El selector de la cabecera cambia el perfil sin salir de la sección ni borrar los filtros. La elección queda guardada en el navegador. Los enlaces `#resumen/product-designer`, `#resumen/product-owner` y `#resumen/mandante` abren directamente el resumen de cada perfil.
 
 ## Mantener
 

@@ -4,7 +4,11 @@ const workspaceView = document.querySelector('#workspace-view');
 const dashboardView = document.querySelector('#dashboard-view');
 const viewTitle = document.querySelector('#current-view');
 const audienceLinks = [...document.querySelectorAll('#dashboard-audience a')];
-const audiences = new Set(audienceLinks.map((link) => link.dataset.audience));
+const audiences = new Map(audienceLinks.map((link) => [link.dataset.audience, link.querySelector('.audience-role').textContent]));
+for (const link of audienceLinks) {
+  const member = project.team.find((person) => person.audience === link.dataset.audience);
+  link.querySelector('.audience-member').textContent = member?.name ?? '';
+}
 const navLinks = [...document.querySelectorAll('.sidebar nav a')];
 const storageKey = 'calculo-termico-gestion-v1';
 const statusNames = {
@@ -28,7 +32,7 @@ function readProgress() {
 const progress = readProgress();
 const audienceKey = 'calculo-termico-vista-v1';
 const defaultAudience = 'product-designer';
-const uiState = { route: '', key: '', audience: readAudience() };
+const uiState = { route: '', key: '', location: '', audience: readAudience() };
 
 function readAudience() {
   try {
@@ -386,9 +390,17 @@ function renderExplorer(program, step, params) {
   for (const [label, value] of programInfo.facts) {
     if (label !== 'Fuente') scope.append(node('dt', '', label === 'Flujo' ? 'Proceso' : label), node('dd', '', value));
   }
-  workspaceView.append(scope);
-  if (uiState.audience !== 'mandante' || step || focusedItem) {
-    workspaceView.append(functionalRequirements(spec, requirement), backlogTree(spec, requirement, focusedItem));
+  workspaceView.append(scope, functionalRequirements(spec, requirement), backlogTree(spec, requirement, focusedItem));
+  updateProgramDetails(step || focusedItem);
+}
+
+function updateProgramDetails(explicitDetails) {
+  const show = uiState.audience !== 'mandante' || Boolean(explicitDetails);
+  workspaceView.querySelector('.view-header p').textContent = show
+    ? 'Alcance, requisitos funcionales y trabajo asociado de cada programa.'
+    : 'Propósito y alcance de cada programa.';
+  for (const section of workspaceView.querySelectorAll('.requirements, .backlog-section')) {
+    section.hidden = !show;
   }
 }
 
@@ -407,7 +419,9 @@ function wikiReferences(topicId) {
 }
 
 function teamList() {
-  return listItems(project.team.map((member) => member.name), 'team-list');
+  return listItems(project.team.map((member) =>
+    audiences.has(member.audience) ? `${member.name} · ${audiences.get(member.audience)}` : member.name,
+  ), 'team-list');
 }
 
 function renderWiki(section, topic) {
@@ -671,11 +685,22 @@ function renderOperations(params) {
 
 function renderRoute(moveFocus = true) {
   const [path, query] = location.hash.slice(1).split('?');
-  const [section, argument, step] = path.split('/');
   const params = new URLSearchParams(query);
+  const [section, argument, step] = path.split('/');
   const route = ['explorador', 'wiki', 'gestion', 'base'].includes(section) ? section : 'resumen';
-  if (section === 'resumen' && audiences.has(argument)) selectAudience(argument);
+  const legacyAudience = section === 'resumen' && audiences.has(argument) ? argument : null;
+  const currentPath = legacyAudience ? 'resumen' : path || 'resumen';
+  const nextAudience = params.get('perfil') ?? legacyAudience;
+  params.delete('perfil');
+  const currentLocation = `${currentPath}?${params}`;
+  const previousAudience = uiState.audience;
+  if (audiences.has(nextAudience) && nextAudience !== previousAudience) selectAudience(nextAudience);
+  const sameLocation = moveFocus && uiState.location === currentLocation;
+  uiState.location = currentLocation;
   for (const link of audienceLinks) {
+    const linkParams = new URLSearchParams(params);
+    linkParams.set('perfil', link.dataset.audience);
+    link.href = `#${currentPath}?${linkParams}`;
     if (link.dataset.audience === uiState.audience) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
@@ -691,6 +716,15 @@ function renderRoute(moveFocus = true) {
   dashboardView.hidden = route !== 'resumen';
   workspaceView.hidden = route === 'resumen';
   viewTitle.textContent = { resumen: 'Vista general', explorador: 'Programas', wiki: 'Wiki', gestion: 'Gestión', base: 'Base del proyecto' }[route];
+  if (sameLocation) {
+    if (previousAudience !== uiState.audience && (route === 'resumen' || route === 'explorador')) {
+      const top = window.scrollY;
+      if (route === 'resumen') renderDashboard();
+      if (route === 'explorador') updateProgramDetails(step || workById.has(params.get('funcion')));
+      window.scrollTo({ top, behavior: 'instant' });
+    }
+    return;
+  }
   workspaceView.replaceChildren();
   if (route === 'resumen') {
     renderDashboard();
