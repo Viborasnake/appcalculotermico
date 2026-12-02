@@ -54,9 +54,8 @@ dialog.addEventListener('click', (event) => {
   if (event.target === dialog) dialog.close();
 });
 
-function renderItems(items, templateId, listId, customize) {
+function renderItems(items, templateId, list, customize) {
   const template = document.getElementById(templateId);
-  const list = document.getElementById(listId);
   list.replaceChildren();
   for (const item of items) {
     const view = template.content.cloneNode(true);
@@ -76,12 +75,32 @@ function renderItems(items, templateId, listId, customize) {
 document.querySelector('#basis-version').textContent = project.basis;
 document.querySelector('#project-phase').textContent = project.phase;
 
-renderItems(project.programs, 'program-template', 'program-list', (view, item) => {
-  view.querySelector('.badge').dataset.tone = item.tone;
-  const link = view.querySelector('a');
-  link.href = `#explorador/${item.code.toLowerCase()}`;
-  link.setAttribute('aria-label', `Ver alcance de ${item.title}`);
-});
-renderItems(project.documents, 'document-template', 'document-list', (view, item) => {
+const programsByStage = new Map();
+for (const program of project.programs) {
+  if (!programsByStage.has(program.status)) programsByStage.set(program.status, []);
+  programsByStage.get(program.status).push(program);
+}
+
+const timeline = document.getElementById('program-list');
+for (const [status, programs] of programsByStage) {
+  const stage = document.createElement('li');
+  stage.className = 'program-stage';
+  stage.style.setProperty('--program-count', programs.length);
+  stage.toggleAttribute('data-optional', programs.every((program) => program.optional));
+  const heading = document.createElement('h3');
+  heading.className = 'program-stage-title';
+  heading.textContent = status;
+  const cards = document.createElement('div');
+  cards.className = 'program-stage-cards';
+  renderItems(programs, 'program-template', cards, (view, item) => {
+    const link = view.querySelector('a');
+    link.href = `#explorador/${item.code.toLowerCase()}`;
+    link.setAttribute('aria-label', `Ver alcance de ${item.title}`);
+  });
+  stage.append(heading, cards);
+  timeline.append(stage);
+}
+
+renderItems(project.documents, 'document-template', document.getElementById('document-list'), (view, item) => {
   view.querySelector('a').href = item.route;
 });

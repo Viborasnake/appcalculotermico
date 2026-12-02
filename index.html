@@ -40,16 +40,16 @@
         <nav class="audience-picker" id="dashboard-audience" aria-label="Vista del proyecto">
           <span class="audience-label" aria-hidden="true">Vista</span>
           <div class="audience-options">
-            <a data-audience="product-designer" href="#resumen/product-designer" aria-current="true">
-              <span class="audience-role">Product Designer</span>
+            <a data-audience="mandante" href="#resumen/mandante" aria-current="true">
+              <span class="audience-role">Mandante</span>
               <span class="audience-member"></span>
             </a>
             <a data-audience="product-owner" href="#resumen/product-owner">
               <span class="audience-role">Product Owner</span>
               <span class="audience-member"></span>
             </a>
-            <a data-audience="mandante" href="#resumen/mandante">
-              <span class="audience-role">Mandante</span>
+            <a data-audience="product-designer" href="#resumen/product-designer">
+              <span class="audience-role">Product Designer</span>
               <span class="audience-member"></span>
             </a>
           </div>
@@ -84,7 +84,7 @@
 
         <section class="content-section" id="programas" aria-labelledby="programs-title">
           <div class="section-heading"><h2 id="programs-title">Programas</h2></div>
-          <div class="program-grid" id="program-list"></div>
+          <ol class="program-timeline" id="program-list" role="list" aria-label="Etapas de los programas"></ol>
         </section>
 
         <div class="overview-grid reference-grid" id="dashboard-references">
@@ -108,8 +108,8 @@
 
   <template id="program-template">
     <article class="program-card">
-      <div class="program-top"><span class="program-code" data-field="code"></span><span class="badge" data-field="status"></span></div>
-      <h3 data-field="title"></h3>
+      <span class="program-code" data-field="code"></span>
+      <h4 data-field="title"></h4>
       <p data-field="description"></p>
       <a class="program-link">Ver alcance <span class="chevron" aria-hidden="true"></span></a>
     </article>

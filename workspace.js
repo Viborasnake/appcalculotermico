@@ -31,7 +31,7 @@ function readProgress() {
 
 const progress = readProgress();
 const audienceKey = 'calculo-termico-vista-v1';
-const defaultAudience = 'product-designer';
+const defaultAudience = 'mandante';
 const uiState = { route: '', key: '', location: '', audience: readAudience() };
 
 function readAudience() {

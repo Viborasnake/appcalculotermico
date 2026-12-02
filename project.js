@@ -114,7 +114,6 @@ const project = {
       code: '1A',
       title: 'Geometría',
       status: 'Primera etapa',
-      tone: 'active',
       description: 'Convierte planos DXF en datos de entrada revisables.',
       meta: 'Programa 1A · Primera etapa',
       facts: [
@@ -128,7 +127,6 @@ const project = {
       code: '1B',
       title: 'Clima',
       status: 'Primera etapa',
-      tone: 'planned',
       description: 'Revisa datos de INIA y genera archivos climáticos.',
       meta: 'Programa 1B · Primera etapa',
       facts: [
@@ -142,7 +140,6 @@ const project = {
       code: '2',
       title: 'Cálculo',
       status: 'Etapa posterior',
-      tone: 'neutral',
       description: 'Valida el Excel y calcula las cargas con HBM o CLTD.',
       meta: 'Programa 2 · Segunda etapa',
       facts: [
@@ -156,7 +153,7 @@ const project = {
       code: '3',
       title: 'Dimensionamiento',
       status: 'Opcional',
-      tone: 'neutral',
+      optional: true,
       description: 'Dimensionamiento del sistema de aire.',
       meta: 'Programa 3 · Etapa opcional',
       facts: [
