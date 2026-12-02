@@ -309,10 +309,28 @@ const productWiki = {
     ],
     links: [['Ver programas', '#explorador'], ['Ver arquitectura técnica', '#wiki/arquitectura']],
   },
+  'forma-de-trabajo': {
+    title: 'Forma de trabajo',
+    sections: [
+      {
+        title: 'Preparación',
+        body: 'Cristian Pizarro levanta el proyecto, establece las bases técnicas y reúne la información en el documento de trabajo. Cuando CAD Ingeniería habilite su repositorio privado en GitHub, Cristian prepara allí la plataforma y deja las instrucciones para ejecutarla.',
+      },
+      {
+        title: 'Entrega al equipo',
+        body: 'Cristian entrega el proyecto, el documento de trabajo y el wireframe inicial. La entrega deja identificadas las definiciones pendientes para que el equipo pueda retomar el trabajo desde el repositorio.',
+      },
+      {
+        title: 'Iteración y pruebas',
+        body: 'A partir del wireframe inicial, el equipo de CAD Ingeniería incorpora funciones, completa los detalles técnicos y prueba los cambios con casos de uso reales. Las decisiones y los resultados de las pruebas se registran en el repositorio de GitHub.',
+      },
+    ],
+    links: [['Ver tareas base', '#base'], ['Ver alcance de los programas', '#explorador']],
+  },
   equipo: {
     title: 'Equipo y responsabilidades',
     points: [
-      'El equipo prepara el entorno, delimita el alcance y documenta los requisitos y sus criterios de aceptación.',
+      'Cristian Pizarro prepara el entorno, delimita el alcance y documenta la base del proyecto antes de entregarla al equipo.',
       'El referente técnico prueba los recorridos con casos reales y completa las definiciones. Diseño de producto revisa la experiencia y gestiona la disponibilidad del proyecto.',
       'Cada tarea puede tener varios responsables. Se asignan desde la Base del proyecto, Programas o Gestión.',
     ],

@@ -212,7 +212,9 @@ function renderProfilePanel(openBlockers) {
   profile.hidden = owner;
   references.hidden = mandante;
   document.querySelector('#foundation-title').textContent = mandante ? 'Avance y próximo hito' : 'Qué sigue';
-  document.querySelector('#foundation-link').hidden = mandante;
+  const foundationLink = document.querySelector('#foundation-link');
+  foundationLink.href = mandante ? '#wiki/producto/forma-de-trabajo' : '#base';
+  foundationLink.textContent = mandante ? 'Forma de trabajo' : 'Ver plan';
 
   const programs = document.querySelector('#programas');
   dashboardView.insertBefore(owner ? references : programs, owner ? programs : references);
@@ -454,7 +456,17 @@ function renderWiki(section, topic) {
   if (entry.ref) article.append(node('span', 'view-context', entry.ref));
   article.append(node('h2', '', entry.title));
   if (!technical && topicId === 'equipo') article.append(teamList());
-  article.append(listItems(entry.points));
+  if (entry.sections) {
+    const prose = node('div', 'wiki-prose');
+    for (const { title, body } of entry.sections) {
+      const section = node('section');
+      section.append(node('h3', '', title), node('p', '', body));
+      prose.append(section);
+    }
+    article.append(prose);
+  } else {
+    article.append(listItems(entry.points));
+  }
   const related = technical ? wikiReferences(topicId) : entry.links;
   if (related.length) {
     const links = node('div', 'wiki-related');
@@ -751,11 +763,13 @@ function renderRoute(moveFocus = true) {
 
 function renderFoundation(params) {
   const selected = params.get('funcion');
-  workspaceView.append(makeHeader(
+  const header = makeHeader(
     'Base del proyecto',
     'Prepara el entorno, delimita los programas y define el diseño antes de traspasar el detalle técnico.',
     'Plan de trabajo',
-  ));
+  );
+  header.append(anchor('Forma de trabajo', '#wiki/producto/forma-de-trabajo', 'button button-outline'));
+  workspaceView.append(header);
 
   const team = node('section', 'panel team-panel');
   team.append(node('h2', '', 'Equipo'), teamList(), anchor('Ver responsabilidades', '#wiki/producto/equipo'));

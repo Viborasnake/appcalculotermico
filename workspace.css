@@ -109,6 +109,9 @@
 .wiki-layout .reader-nav { display: grid; }
 .wiki-article { padding: 23px; }
 .reading-list { display: grid; gap: 10px; padding-left: 20px; margin: 15px 0 17px; color: var(--muted); line-height: 1.5; }
+.wiki-prose { display: grid; gap: 15px; margin: 15px 0 18px; }
+.wiki-prose h3 { margin-bottom: 4px; font-size: 1rem; }
+.wiki-prose p { color: var(--muted); line-height: 1.55; }
 .wiki-related { display: grid; justify-items: start; gap: 7px; padding-top: 13px; border-top: 1px solid var(--rule); }
 .wiki-related h3 { font-size: 1rem; }
 

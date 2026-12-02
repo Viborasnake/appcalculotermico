@@ -17,7 +17,7 @@ const project = {
       summary: 'Repositorio, ejecución local y entorno de pruebas.',
       goal: 'Dejar un repositorio de trabajo, una forma reproducible de ejecutar el proyecto y un entorno controlado para las primeras pruebas.',
       status: 'en-curso',
-      acceptance: 'Repositorio con instrucciones de ejecución local y decisión documentada sobre el entorno de pruebas y el acceso.',
+      acceptance: 'Repositorio privado habilitado por CAD Ingeniería, con instrucciones de ejecución local y acceso para el equipo.',
     },
     {
       id: 'base-programas',
@@ -44,7 +44,7 @@ const project = {
     {
       id: 'base-traspaso',
       title: 'Preparar el traspaso técnico',
-      goal: 'Entregar el repositorio al referente técnico para que lo ejecute, lo pruebe y complete los requisitos por programa.',
+      goal: 'Entregar al equipo el proyecto, el documento de trabajo y el wireframe inicial para que siga incorporando funciones y haciendo pruebas.',
       status: 'pendiente',
       acceptance: 'El referente puede iniciar el proyecto en su equipo y registrar reglas y casos de prueba. Diseño conserva la revisión de calidad y la disponibilidad online.',
     },
